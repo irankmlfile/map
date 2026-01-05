@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نقشه اعتراضات دی ۱۴۰۴ ایران</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #2c3e50;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .container {
+            display: flex;
+            height: calc(100vh - 100px);
+        }
+        
+        .sidebar {
+            width: 350px;
+            background: white;
+            padding: 25px;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            overflow-y: auto;
+        }
+        
+        .sidebar h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .killed-section {
+            background: linear-gradient(135deg, #ff6b6b 0%, #c92a2a 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(201, 42, 42, 0.2);
+        }
+
+        .killed-section h2 {
+            color: white;
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .killed-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 6px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .killed-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .killed-list::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        .killed-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+        }
+
+        .killed-list::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .killed-item {
+            font-size: 13px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .killed-item:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateX(-3px);
+        }
+
+        .killed-item a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .killed-item a:hover {
+            text-decoration: underline;
+        }
+
+        .date-list {
+            list-style: none;
+        }
+
+        .date-item {
+            margin-bottom: 8px;
+        }
+
+        .date-header {
+            padding: 12px 15px;
+            background: #667eea;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .date-header:hover {
+            background: #5568d3;
+        }
+
+        .date-header.active {
+            background: #764ba2;
+        }
+
+        .date-header .arrow {
+            transition: transform 0.3s;
+        }
+
+        .date-header.expanded .arrow {
+            transform: rotate(90deg);
+        }
+
+        .marker-list {
+            list-style: none;
+            padding-right: 10px;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .marker-list.expanded {
+            display: block;
+        }
+        
+        .marker-item {
+            padding: 12px;
+            margin-bottom: 6px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-right: 3px solid #667eea;
+        }
+        
+        .marker-item:hover {
+            background: #e9ecef;
+            transform: translateX(-5px);
+        }
+        
+        .marker-item .symbol {
+            font-size: 18px;
+            margin-left: 8px;
+        }
+        
+        .marker-item .name {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-box {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-box .number {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .stat-box .label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .reset-view-btn {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .reset-view-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        .reset-view-btn:active {
+            transform: translateY(0);
+        }
+        
+        #map {
+            flex: 1;
+            height: 100%;
+        }
+        
+        .leaflet-popup-content {
+            min-width: 280px;
+        }
+        
+        .popup-content h3 {
+            color: #667eea;
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+        
+        .popup-field {
+            margin-bottom: 10px;
+        }
+        
+        .popup-field strong {
+            display: inline-block;
+            width: 90px;
+            color: #495057;
+        }
+        
+        .popup-field span {
+            color: #2c3e50;
+        }
+        
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            font-size: 18px;
+            color: #667eea;
+        }
+        
+        .error {
+            color: #e74c3c;
+            padding: 20px;
+            background: #fee;
+            border-radius: 8px;
+            margin: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔥 نقشه اعتراضات دی ۱۴۰۴ ایران</h1>
+        <p>گزارش‌های اعتراضات سراسری از ۷ تا ۱۵ دی ۱۴۰۴</p>
+    </div>
+    
+    <div class="container">
+        <div class="sidebar">
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="number" id="totalMarkers">0</div>
+                    <div class="label">تعداد شهرها</div>
+                </div>
+            </div>
+
+            <div class="killed-section">
+                <h2>🕯️ کشته‌شدگان اعتراضات (۳۳ نفر)</h2>
+                <div class="killed-list">
+                    <div class="killed-item">۱. <a href="https://fa.wikipedia.org/wiki/امیرحسام_خدایاری‌فرد" target="_blank">امیرحسام خدایاری‌فرد</a></div>
+                    <div class="killed-item">۲. <a href="https://fa.wikipedia.org/wiki/داریوش_انصاری_بختیاری" target="_blank">داریوش انصاری بختیاری</a></div>
+                    <div class="killed-item">۳. <a href="https://fa.wikipedia.org/wiki/خداداد_شیروانی" target="_blank">خداداد شیروانی</a></div>
+                    <div class="killed-item">۴. <a href="https://fa.wikipedia.org/wiki/شایان_اسدالهی" target="_blank">شایان اسدالهی</a></div>
+                    <div class="killed-item">۵. <a href="https://fa.wikipedia.org/wiki/مصطفی_فلاحی" target="_blank">مصطفی فلاحی</a></div>
+                    <div class="killed-item">۶. <a href="https://fa.wikipedia.org/wiki/وهاب_موسوی" target="_blank">وهاب موسوی</a></div>
+                    <div class="killed-item">۷. <a href="https://fa.wikipedia.org/wiki/احمد_جلیل" target="_blank">احمد جلیل</a></div>
+                    <div class="killed-item">۸. <a href="https://fa.wikipedia.org/wiki/سجاد_والامنش" target="_blank">سجاد والامنش</a></div>
+                    <div class="killed-item">۹. <a href="https://fa.wikipedia.org/wiki/احمدرضا_امانی" target="_blank">احمدرضا امانی</a></div>
+                    <div class="killed-item">۱۰. <a href="https://fa.wikipedia.org/wiki/احد_ابراهیم‌پور_عبدلی" target="_blank">احد ابراهیم‌پور عبدلی</a></div>
+                    <div class="killed-item">۱۱. <a href="https://fa.wikipedia.org/wiki/علی_عزیزی_جعفرآبادی" target="_blank">علی عزیزی جعفرآبادی</a></div>
+                    <div class="killed-item">۱۲. <a href="https://fa.wikipedia.org/wiki/حسین_ربیعی" target="_blank">حسین ربیعی</a></div>
+                    <div class="killed-item">۱۳. <a href="https://fa.wikipedia.org/wiki/منصور_مختاری" target="_blank">منصور مختاری</a></div>
+                    <div class="killed-item">۱۴. <a href="https://fa.wikipedia.org/wiki/امیرحسین_بیاتی" target="_blank">امیرحسین بیاتی</a></div>
+                    <div class="killed-item">۱۵. <a href="https://fa.wikipedia.org/wiki/عرفان_بزرگی" target="_blank">عرفان بزرگی</a></div>
+                    <div class="killed-item">۱۶. <a href="https://fa.wikipedia.org/wiki/امیرمحمد_کوهکن" target="_blank">امیرمحمد کوهکن</a></div>
+                    <div class="killed-item">۱۷. <a href="https://fa.wikipedia.org/wiki/طاها_صفری" target="_blank">طاها صفری</a></div>
+                    <div class="killed-item">۱۸. <a href="https://fa.wikipedia.org/wiki/مهدی_امامی‌پور" target="_blank">مهدی امامی‌پور</a></div>
+                    <div class="killed-item">۱۹. <a href="https://fa.wikipedia.org/wiki/رضا_عظیم‌زاده" target="_blank">رضا عظیم‌زاده</a></div>
+                    <div class="killed-item">۲۰. <a href="https://fa.wikipedia.org/wiki/فارز_آقامحمدی" target="_blank">فارز آقامحمدی</a></div>
+                    <div class="killed-item">۲۱. <a href="https://fa.wikipedia.org/wiki/محمد_مقدسی" target="_blank">محمد مقدسی</a></div>
+                    <div class="killed-item">۲۲. <a href="https://fa.wikipedia.org/wiki/علی_کریمی_باولکی" target="_blank">علی کریمی باولکی</a></div>
+                    <div class="killed-item">۲۳. <a href="https://fa.wikipedia.org/wiki/اسماعیل_قریشوندی" target="_blank">اسماعیل قریشوندی</a></div>
+                    <div class="killed-item">۲۴. <a href="https://fa.wikipedia.org/wiki/محمدقاسم_روستا" target="_blank">محمدقاسم روستا</a></div>
+                    <div class="killed-item">۲۵. <a href="https://fa.wikipedia.org/wiki/علی_گلفروش" target="_blank">علی گلفروش</a></div>
+                    <div class="killed-item">۲۶. <a href="https://fa.wikipedia.org/wiki/ساغر_اعتمادی" target="_blank">ساغر اعتمادی</a></div>
+                    <div class="killed-item">۲۷. <a href="https://fa.wikipedia.org/wiki/سروش_سلیمانی" target="_blank">سروش سلیمانی</a></div>
+                    <div class="killed-item">۲۸. <a href="https://fa.wikipedia.org/wiki/لطیف_کریمی" target="_blank">لطیف کریمی</a></div>
+                    <div class="killed-item">۲۹. <a href="https://fa.wikipedia.org/wiki/رسول_کدیوریان" target="_blank">رسول کدیوریان</a></div>
+                    <div class="killed-item">۳۰. <a href="https://fa.wikipedia.org/wiki/رضا_کدیوریان" target="_blank">رضا کدیوریان</a></div>
+                    <div class="killed-item">۳۱. <a href="https://fa.wikipedia.org/wiki/رضا_قنبری" target="_blank">رضا قنبری</a></div>
+                    <div class="killed-item">۳۲. <a href="https://fa.wikipedia.org/wiki/محمد_نوری" target="_blank">محمد نوری</a></div>
+                    <div class="killed-item">۳۳. <a href="https://fa.wikipedia.org/wiki/رضا_مرادی_عبدالوند" target="_blank">رضا مرادی عبدالوند</a></div>
+                </div>
+            </div>
+
+            <button class="reset-view-btn" id="resetViewBtn">🗺️ بازگشت به نمای اولیه</button>
+            
+            <h2>رویدادها بر اساس تاریخ</h2>
+            <ul class="date-list" id="dateList"></ul>
+        </div>
+        
+        <div id="map"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script>
+        let map;
+        let markers = [];
+        let selectedDate = null;
+        let initialMapCenter;
+        let initialMapZoom;
+
+        async function loadConfig() {
+            try {
+                const response = await fetch('config.json');
+                if (!response.ok) throw new Error('Config file not found');
+                return await response.json();
+            } catch (error) {
+                console.error('Error loading config:', error);
+                document.body.innerHTML = '<div class="error">خطا در بارگذاری فایل config.json. مطمئن شوید که فایل موجود و معتبر است.</div>';
+                return null;
+            }
+        }
+
+        function initMap(config) {
+            initialMapCenter = config.mapCenter;
+            initialMapZoom = config.mapZoom;
+            
+            map = L.map('map').setView(initialMapCenter, initialMapZoom);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 19
+            }).addTo(map);
+        }
+
+        function resetMapView() {
+            map.setView(initialMapCenter, initialMapZoom);
+            
+            document.querySelectorAll('.date-header').forEach(h => {
+                h.classList.remove('expanded', 'active');
+            });
+            document.querySelectorAll('.marker-list').forEach(l => {
+                l.classList.remove('expanded');
+            });
+            selectedDate = null;
+            filterMarkers(null);
+        }
+
+        function createCustomIcon(symbol) {
+            return L.divIcon({
+                html: `<div style="font-size: 28px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));">${symbol}</div>`,
+                className: 'custom-marker',
+                iconSize: [35, 35],
+                iconAnchor: [17, 17],
+                popupAnchor: [0, -17]
+            });
+        }
+
+        function createPopupContent(marker) {
+            return `
+                <div class="popup-content">
+                    <h3>${marker.symbol} ${marker.name}</h3>
+                    <div class="popup-field">
+                        <strong>شرح:</strong>
+                        <span>${marker.description}</span>
+                    </div>
+                    <div class="popup-field">
+                        <strong>منبع:</strong>
+                        <span>${marker.reference}</span>
+                    </div>
+                    <div class="popup-field">
+                        <strong>تاریخ:</strong>
+                        <span>${marker.date}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function groupByDate(markers) {
+            const grouped = {};
+            markers.forEach(marker => {
+                if (!grouped[marker.date]) {
+                    grouped[marker.date] = [];
+                }
+                grouped[marker.date].push(marker);
+            });
+            return grouped;
+        }
+
+        function filterMarkers(date) {
+            markers.forEach(({ marker, data }) => {
+                if (date === null || data.date === date) {
+                    marker.addTo(map);
+                } else {
+                    map.removeLayer(marker);
+                }
+            });
+        }
+
+        function addMarkers(config) {
+            const dateList = document.getElementById('dateList');
+            const groupedByDate = groupByDate(config.markers);
+            const dates = Object.keys(groupedByDate).sort();
+
+            config.markers.forEach(markerData => {
+                const marker = L.marker(markerData.coords, {
+                    icon: createCustomIcon(markerData.symbol),
+                    title: markerData.name
+                })
+                .bindPopup(createPopupContent(markerData))
+                .addTo(map);
+
+                markers.push({ marker, data: markerData });
+            });
+
+            dates.forEach(date => {
+                const dateItem = document.createElement('li');
+                dateItem.className = 'date-item';
+
+                const dateHeader = document.createElement('div');
+                dateHeader.className = 'date-header';
+                dateHeader.innerHTML = `
+                    <span>${date}</span>
+                    <span class="arrow">◀</span>
+                `;
+
+                const markerList = document.createElement('ul');
+                markerList.className = 'marker-list';
+
+                groupedByDate[date].forEach(markerData => {
+                    const li = document.createElement('li');
+                    li.className = 'marker-item';
+                    li.innerHTML = `
+                        <span class="symbol">${markerData.symbol}</span>
+                        <span class="name">${markerData.name}</span>
+                    `;
+                    li.onclick = () => {
+                        const markerObj = markers.find(m => m.data === markerData);
+                        map.setView(markerData.coords, 10);
+                        markerObj.marker.openPopup();
+                    };
+                    markerList.appendChild(li);
+                });
+
+                dateHeader.onclick = () => {
+                    const isExpanded = dateHeader.classList.contains('expanded');
+                    
+                    if (isExpanded) {
+                        dateHeader.classList.remove('expanded', 'active');
+                        markerList.classList.remove('expanded');
+                        selectedDate = null;
+                        filterMarkers(null);
+                    } else {
+                        document.querySelectorAll('.date-header').forEach(h => {
+                            h.classList.remove('expanded', 'active');
+                        });
+                        document.querySelectorAll('.marker-list').forEach(l => {
+                            l.classList.remove('expanded');
+                        });
+                        
+                        dateHeader.classList.add('expanded', 'active');
+                        markerList.classList.add('expanded');
+                        selectedDate = date;
+                        filterMarkers(date);
+                    }
+                };
+
+                dateItem.appendChild(dateHeader);
+                dateItem.appendChild(markerList);
+                dateList.appendChild(dateItem);
+            });
+
+            document.getElementById('totalMarkers').textContent = config.markers.length;
+        }
+
+        async function init() {
+            const config = await loadConfig();
+            if (!config) return;
+
+            initMap(config);
+            addMarkers(config);
+            
+            document.getElementById('resetViewBtn').addEventListener('click', resetMapView);
+        }
+
+        init();
+    </script>
+</body>
+</html>
